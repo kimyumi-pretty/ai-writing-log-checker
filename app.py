@@ -40,7 +40,7 @@ if st.button('점검 시작',type='primary'):
             if items:
                 try:
                     with sync_playwright() as p:
-                        browser=p.chromium.launch(headless=True)
+                        browser=p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
                         for i,(s,u) in enumerate(items):
                             with st.spinner(f'{i+1}/{len(items)} · {s} 점검 중'):
                                 try:process(s,u,fetch_messages(browser,u))
