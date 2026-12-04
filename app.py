@@ -56,7 +56,7 @@ if rows:
             st.write(r['summary'])
             for f in r['findings']:
                 st.markdown(f"**메시지 {f['message_id']} · {f['category']}**");st.text(f['quote']);st.write(f['reason'])
-            r['teacher']=st.selectbox('교사 최종 판정',['미확정']+LABELS,key=f'teacher_{i}_{r["student"]}_{r["verdict"]}')
+            r['teacher']=st.selectbox('교사 최종 판정',['적절', '부적절'], index=None, placeholder='선택해 주세요'key=f'teacher_{i}_{r["student"]}_{r["verdict"]}')
             r['note']=st.text_area('교사 메모',key=f'note_{i}_{r["student"]}_{r["verdict"]}')
     st.download_button('엑셀 결과 저장',excel(rows),'AI_Log_results.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 st.caption('공유된 대화만 분석합니다. 기록 누락, 다른 채팅 사용 및 실제 글 반영 여부는 확인할 수 없습니다. 링크 구조 변경 시 추출이 실패할 수 있습니다.')
