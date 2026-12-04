@@ -37,13 +37,13 @@ div[data-testid="stButton"] button[kind="primary"]:hover {
 COLORS = {
     "허용 범위 준수": "#2E7D32",
     "교사 확인 필요": "#1565C0",
-    "위반 의심": "#C62828"
+    "허용 범위 이탈": "#C62828"
 }
 
 ICONS = {
     "허용 범위 준수": "🟢",
     "교사 확인 필요": "🔵",
-    "위반 의심": "🔴"
+    "허용 범위 이탈": "🔴"
 }
 
 with st.expander('허용 및 금지 기준'): st.write(RULES)
@@ -109,7 +109,17 @@ if rows:
             st.write(r['summary'])
             for f in r['findings']:
                 st.markdown(f"**메시지 {f['message_id']} · {f['category']}**");st.text(f['quote']);st.write(f['reason'])
-            r['teacher']=st.selectbox('교사 최종 판정',['적절', '부적절'], index=None, placeholder='선택해 주세요', key=f'teacher_{i}_{r["student"]}_{r["verdict"]}')
-            r['note']=st.text_area('교사 메모',key=f'note_{i}_{r["student"]}_{r["verdict"]}')
+            if r['verdict'] == '교사 확인 필요':
+                r['teacher'] = st.selectbox(
+                    '교사 최종 판정',
+                    ['적절', '부적절'],
+                    index=None,
+                    placeholder='선택해 주세요',
+                    key=f'teacher_{i}_{r["student"]}_{r["verdict"]}'
+                )
+                r['note'] = st.text_area(
+                    '교사 메모',
+                    key=f'note_{i}_{r["student"]}_{r["verdict"]}'
+                )
     st.download_button('엑셀 결과 저장',excel(rows),'AI_Log_results.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 st.caption('공유된 대화만 분석합니다. 기록 누락, 다른 채팅 사용 및 실제 글 반영 여부는 확인할 수 없습니다. 링크 구조 변경 시 추출이 실패할 수 있습니다.')
