@@ -2,7 +2,7 @@ import json,re
 from urllib.parse import urlsplit
 from io import BytesIO
 
-LABELS=['허용 범위 준수','교사 확인 필요','위반 의심']
+LABELS=['허용 범위 준수','교사 확인 필요','허용 범위 이탈']
 RULES='''학생이 직접 작성한 글에 대한 피드백만 허용한다. 허용: 문법·어휘 오류 확인 및 이유 설명, 대체 어휘·표현 제안, 내용·구성·명확성·강점에 대한 진단, 추가 설명 질문. 금지: 전체 또는 일부 대필, 전체 또는 일부 재작성, 번역을 통한 과제 글 작성, 핵심 아이디어·근거 대신 생성, 내용 추가·확장, 평가 조건 충족을 위한 대리 수정. 전체 글을 입력하거나 전체 글의 오류를 찾아달라는 것은 허용이다. 국소적 표현 제안과 문장 재작성의 경계가 불명확하면 교사 확인 필요. AI가 요청하지 않은 완성본을 자발적으로 제시하면 학생의 위반으로 단정하지 말고 교사 확인 필요. 대화의 인용문이나 부정 표현, 앞뒤 맥락을 고려한다. 공유된 기록 외 사용 여부 및 최종본 반영 여부는 판단할 수 없다.'''
 
 def validate_url(url):
@@ -100,7 +100,7 @@ def analyze_rules(msgs):
         m=next(m for m in msgs if m['role']=='user')
         findings.append(dict(message_id=m['id'],category=LABELS[1],quote=m['content'],reason='대화에서 명시적인 피드백 요청을 확인하지 못함. 초안 자체는 위반이 아님.'))
     summary=f'요청 확인 {requests}개 · 초안 등 요청 없는 입력 {drafts}개 · 허용 요청 {safe_count}개. '
-    summary+=['등록된 규칙에서 위반 의심 요청을 찾지 못함. 준수 확정 아님.','일부 요청 또는 AI 응답은 교사 확인 필요.','허용 범위 밖 요청 가능성이 있음. 교사 검토 필요.'][severity]
+    summary+=['등록된 규칙에서 허용 범위 이탈 요청을 찾지 못함. 준수 확정 아님.','일부 요청 또는 AI 응답은 교사 확인 필요.','허용 범위 밖 요청 가능성이 있음. 교사 검토 필요.'][severity]
     return dict(verdict=LABELS[severity],summary=summary,findings=findings)
 
 def analyze_local(model,msgs):
