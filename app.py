@@ -2,8 +2,50 @@ import streamlit as st
 from core import *
 from playwright.sync_api import sync_playwright
 st.set_page_config(page_title='AI Writing Log Checker',layout='wide')
-st.title('AI Writing Log Checker 4.0')
+st.markdown("AI Writing Log Checker 4.0')
 st.caption('교사용 AI 활용 과정 점검 · 자동 판정은 참고용이며 감점은 교사가 결정합니다.')
+
+st.markdown("""
+<style>
+div[data-testid="stButton"] button[kind="primary"] {
+    background-color: #263B55;
+    border-color: #263B55;
+    color: white;
+}
+div[data-testid="stButton"] button[kind="primary"]:hover {
+    background-color: #354F70;
+    border-color: #354F70;
+    color: white;
+}
+.summary-card {
+    border-radius: 12px;
+    padding: 18px 20px;
+    color: white;
+}
+.summary-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.summary-value {
+    font-size: 38px;
+    font-weight: 700;
+}
+</style>
+""", unsafe_allow_html=True)
+
+COLORS = {
+    "허용 범위 준수": "#2E7D32",
+    "교사 확인 필요": "#1565C0",
+    "위반 의심": "#C62828"
+}
+
+ICONS = {
+    "허용 범위 준수": "🟢",
+    "교사 확인 필요": "🔵",
+    "위반 의심": "🔴"
+}
+
 with st.expander('허용 및 금지 기준'): st.write(RULES)
 engine=st.sidebar.radio('분석 방식',['기본 자동 점검 (무료)','로컬 AI 정밀 점검 (선택)'])
 model=st.sidebar.text_input('Ollama 모델 이름',value='qwen2.5:3b') if engine.startswith('로컬') else ''
@@ -50,9 +92,20 @@ if st.button('점검 시작',type='primary'):
 for s,t,e in st.session_state.errors:st.error(f'{s} · {t}: {e}')
 rows=st.session_state.rows
 if rows:
-    for c,v in zip(st.columns(3),LABELS):c.metric(v,sum(r['verdict']==v for r in rows))
+    for c,v in zip(st.columns(3), LABELS):
+        count = sum(r['verdict'] == v for r in rows)
+        c.markdown(
+            f'<div class="summary-card" style="background-color:{COLORS[v]}">'
+            f'<div class="summary-title">{v}</div>'
+            f'<div class="summary-value">{count}</div>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
     for i,r in enumerate(rows):
-        with st.expander(f"{r['student']} · {r['verdict']}",expanded=r['verdict']!=LABELS[0]):
+        with st.expander(f"{ICONS[r['verdict']]} {r['student']} · {r['verdict']}", expanded=False):
+            st.markdown(
+                f":{ {'허용 범위 준수':'green', '교사 확인 필요':'blue', '위반 의심':'red'}[r['verdict']] }-background[**{r['verdict']}**]"
+            )
             st.write(r['summary'])
             for f in r['findings']:
                 st.markdown(f"**메시지 {f['message_id']} · {f['category']}**");st.text(f['quote']);st.write(f['reason'])
