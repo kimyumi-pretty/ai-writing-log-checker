@@ -104,7 +104,7 @@ if rows:
     for i,r in enumerate(rows):
         with st.expander(f"{ICONS[r['verdict']]} {r['student']} · {r['verdict']}", expanded=False):
             st.markdown(
-                f":{ {'허용 범위 준수':'green', '교사 확인 필요':'blue', '위반 의심':'red'}[r['verdict']] }-background[**{r['verdict']}**]"
+                f":{ {'허용 범위 준수':'green', '허용 범위 이탈':'red', '교사 확인 필요':'blue'}[r['verdict']] }-background[**{r['verdict']}**]"
             )
             st.write(r['summary'])
             for f in r['findings']:
