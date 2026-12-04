@@ -1,8 +1,8 @@
 import streamlit as st
 from core import *
 from playwright.sync_api import sync_playwright
-st.set_page_config(page_title='AI Writing Log Checker',layout='wide')
-st.markdown("AI Writing Log Checker 4.0")
+st.set_page_config(page_title='AI Log 채점 프로그램', layout='wide')
+st.title("AI Log 채점 프로그램")
 st.caption('교사용 AI 활용 과정 점검 · 자동 판정은 참고용이며 감점은 교사가 결정합니다.')
 
 st.markdown("""
