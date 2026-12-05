@@ -46,7 +46,44 @@ ICONS = {
     "교사 확인 필요": "🔵"
 }
 
-with st.expander('허용 및 금지 기준'): st.write(RULES)
+
+with st.expander('허용 및 금지 기준', expanded=False):
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### 🟢 허용되는 요청")
+        st.markdown("""
+        - 글의 일부 제시 후 문법·어휘 오류 확인 및 이유 설명
+        - 대체 어휘·표현 추천
+        - 글의 내용·구성·명확성·강점에 대한 피드백
+        - 추가 설명 및 질문 요청
+        """)
+
+    with col2:
+        st.markdown("### 🔴 금지되는 요청")
+        st.markdown("""
+        - 글 전체 또는 일부 대필
+        - 글 전체 또는 일부 재작성
+        - 번역을 통한 과제 글 작성
+        - 핵심 아이디어 및 근거 대신 생성
+        - 내용 추가·확장
+        - 평가 조건 충족을 위한 대리 수정
+        """)
+
+    st.divider()
+
+    st.markdown("### 🔵 교사 확인 사항")
+    st.markdown("""
+    - 국소적인 표현 제안과 문장 재작성의 경계가 불분명한 경우
+    - AI가 학생의 요청 없이 완성본을 제시한 경우
+    - 대화 맥락을 고려한 추가 확인이 필요한 경우
+    """)
+
+    st.caption(
+        "AI의 자동 판정은 참고용이며, 최종 판단은 교사가 진행합니다."
+    )
+    
 engine=st.sidebar.radio('분석 방식',['기본 자동 점검 (무료)','로컬 AI 정밀 점검 (선택)'])
 model=st.sidebar.text_input('Ollama 모델 이름',value='qwen2.5:3b') if engine.startswith('로컬') else ''
 st.sidebar.caption('API 키 불필요. 기본 모드는 규칙 기반 선별이며 모든 판정은 교사 검토용입니다. 로컬 모드는 Ollama 설치와 모델 다운로드가 필요합니다.')
