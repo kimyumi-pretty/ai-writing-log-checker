@@ -75,7 +75,7 @@ with st.expander('허용 및 금지 기준', expanded=False):
 
     st.markdown("<p style='font-size:19px; font-weight:700;'>🔵 교사 확인 사항</p>", unsafe_allow_html=True)
     st.markdown("""
-    - 국소적인 표현 제안과 문장 재작성의 경계가 불분명한 경우
+    - 단순 표현 추천인지, 학생의 문장을 대신 수정한 것인지 판단하기 어려운 경우
     - AI가 학생의 요청 없이 완성본을 제시한 경우
     - 대화 맥락을 고려한 추가 확인이 필요한 경우
     """)
