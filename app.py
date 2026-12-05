@@ -52,7 +52,7 @@ with st.expander('허용 및 금지 기준', expanded=False):
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("### 🟢 허용되는 요청")
+        st.markdown("#### 🟢 허용되는 요청")
         st.markdown("""
         - 글의 일부 제시 후 문법·어휘 오류 확인 및 이유 설명
         - 대체 어휘·표현 추천
@@ -61,7 +61,7 @@ with st.expander('허용 및 금지 기준', expanded=False):
         """)
 
     with col2:
-        st.markdown("### 🔴 금지되는 요청")
+        st.markdown("#### 🔴 금지되는 요청")
         st.markdown("""
         - 글 전체 또는 일부 대필
         - 글 전체 또는 일부 재작성
@@ -73,7 +73,7 @@ with st.expander('허용 및 금지 기준', expanded=False):
 
     st.divider()
 
-    st.markdown("### 🔵 교사 확인 사항")
+    st.markdown("#### 🔵 교사 확인 사항")
     st.markdown("""
     - 국소적인 표현 제안과 문장 재작성의 경계가 불분명한 경우
     - AI가 학생의 요청 없이 완성본을 제시한 경우
