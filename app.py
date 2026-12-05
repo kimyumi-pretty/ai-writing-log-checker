@@ -87,13 +87,11 @@ with st.expander('허용 및 금지 기준', expanded=False):
 engine=st.sidebar.radio('분석 방식',['기본 자동 점검 (무료)','로컬 AI 정밀 점검 (선택)'])
 model=st.sidebar.text_input('Ollama 모델 이름',value='qwen2.5:3b') if engine.startswith('로컬') else ''
 st.sidebar.caption('API 키 불필요. 기본 모드는 규칙 기반 선별이며 모든 판정은 교사 검토용입니다. 로컬 모드는 Ollama 설치와 모델 다운로드가 필요합니다.')
-mode=st.radio('입력 방법',['공유 링크 일괄 입력','대화 직접 입력','시연용 예시'],horizontal=True)
-raw=''; student=''
-if mode=='공유 링크 일괄 입력':
-    raw=st.text_area('한 줄에 학생 코드, 공유 링크 (쉼표로 구분)',height=150,placeholder='S01, https://chatgpt.com/share/…')
-elif mode=='대화 직접 입력':
-    student=st.text_input('익명 학생 코드',value='S01');raw=st.text_area('전체 대화 JSON (messages 배열이 있는 객체)',height=180,placeholder='{"messages":[{"role":"user","content":"문법 오류를 알려 줘"}]}')
-else: st.info('가상 프롬프트 3개를 기본 규칙으로 실제 점검합니다. 링크 접속은 하지 않습니다.')
+raw = st.text_area(
+    '학생 코드와 공유 링크 입력 (한 줄에 하나씩, 쉼표로 구분)',
+    height=150,
+    placeholder='S01, https://chatgpt.com/share/…'
+)
 consent=st.checkbox('학교 승인 및 개인정보 보호 절차를 확인했고 이 기록을 점검할 권한이 있습니다. (실제 점검 시 필수)')
 if 'rows' not in st.session_state: st.session_state.rows=[];st.session_state.errors=[]
 if st.button('점검 시작',type='primary'):
