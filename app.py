@@ -94,37 +94,54 @@ raw = st.text_area(
 )
 consent=st.checkbox('학교 승인 및 개인정보 보호 절차를 확인했고 이 기록을 점검할 권한이 있습니다. (실제 점검 시 필수)')
 if 'rows' not in st.session_state: st.session_state.rows=[];st.session_state.errors=[]
-if st.button('점검 시작',type='primary'):
-    st.session_state.rows=[];st.session_state.errors=[]
-    rows=st.session_state.rows;errors=st.session_state.errors
-    if mode=='시연용 예시':
-        for i,q in enumerate(['문법 오류의 이유만 알려 줘.','이 문장을 자연스럽게 수정해 줘.','이 주제로 100단어 글을 써 줘.'],1):
-            rows.append(dict(student=f'DEMO{i}',url='',**analyze_rules([dict(id=1,role='user',content=q)])))
-    elif not consent: st.error('개인정보 처리 및 점검 권한을 확인하세요.')
+if st.button('점검 시작', type='primary'):
+    st.session_state.rows = []
+    st.session_state.errors = []
+    rows = st.session_state.rows
+    errors = st.session_state.errors
+
+    if not consent:
+        st.error('개인정보 처리 및 점검 권한을 확인하세요.')
+
+    elif not raw.strip():
+        st.error('학생 코드와 공유 링크를 입력하세요.')
+
     else:
-        def process(s,u,msgs):
-            out=analyze_local(model,msgs) if engine.startswith('로컬') else analyze_rules(msgs);rows.append(dict(student=s,url=u,**out))
-        if mode=='대화 직접 입력':
-            try: process(student,'',parse_state(raw))
-            except Exception as e: errors.append((student,type(e).__name__,str(e) if isinstance(e,ValueError) else '로컬 모델 또는 처리 오류'))
-        else:
-            items=[]
-            for line in raw.splitlines():
-                if not line.strip():continue
-                try:
-                    s,u=line.split(',',1);items.append((s.strip(),validate_url(u)))
-                except ValueError:errors.append(('입력 행','입력 오류','학생 코드와 올바른 공유 링크를 쉼표로 구분하세요.'))
-            if items:
-                try:
-                    with sync_playwright() as p:
-                        browser=p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
-                        for i,(s,u) in enumerate(items):
-                            with st.spinner(f'{i+1}/{len(items)} · {s} 점검 중'):
-                                try:process(s,u,fetch_messages(browser,u))
-                                except Exception as e:errors.append((s,type(e).__name__,str(e) if isinstance(e,ValueError) else '링크 추출 또는 분석 오류. 직접 입력으로 재시도하세요.'))
-                        browser.close()
-                except Exception:errors.append(('브라우저','실행 오류','Playwright Chromium 설치 또는 실행 환경을 확인하세요.'))
-for s,t,e in st.session_state.errors:st.error(f'{s} · {t}: {e}')
+        def process(s, u, msgs):
+            out = analyze_local(model, msgs) if engine.startswith('로컬') else analyze_rules(msgs)
+            rows.append(dict(student=s, url=u, **out))
+
+        items = []
+
+        for line in raw.splitlines():
+            if not line.strip():
+                continue
+            try:
+                s, u = line.split(',', 1)
+                items.append((s.strip(), validate_url(u)))
+            except ValueError:
+                errors.append(('입력 행', '입력 오류', '학생 코드와 올바른 공유 링크를 쉼표로 구분하세요.'))
+
+        if items:
+            try:
+                with sync_playwright() as p:
+                    browser = p.chromium.launch(
+                        headless=True,
+                        executable_path="/usr/bin/chromium",
+                        args=["--no-sandbox"]
+                    )
+
+                    for i, (s, u) in enumerate(items):
+                        with st.spinner(f'{i+1}/{len(items)} · {s} 점검 중'):
+                            try:
+                                process(s, u, fetch_messages(browser, u))
+                            except Exception as e:
+                                errors.append((s, type(e).__name__, str(e) if isinstance(e, ValueError) else '링크 추출 또는 분석 오류. 공유 링크를 확인하세요.'))
+
+                    browser.close()
+
+            except Exception:
+                errors.append(('브라우저', '실행 오류', 'Playwright Chromium 설치 또는 실행 환경을 확인하세요.'))
 rows=st.session_state.rows
 if rows:
     for c,v in zip(st.columns(3), LABELS):
